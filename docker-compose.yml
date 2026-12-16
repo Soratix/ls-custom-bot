@@ -1,0 +1,18 @@
+# Bot du LS Custom : connexion sortante vers Discord uniquement, aucun port ouvert.
+services:
+  bot:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATA_DIR: /app/data
+    volumes:
+      - donnees:/app/data
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+volumes:
+  donnees:

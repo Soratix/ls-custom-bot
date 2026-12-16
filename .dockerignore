@@ -1,0 +1,7 @@
+node_modules
+dist
+livraison
+data
+docs
+test
+.env

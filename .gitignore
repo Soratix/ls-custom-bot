@@ -1,0 +1,6 @@
+node_modules/
+dist/
+livraison/
+data/
+.env
+*.log
