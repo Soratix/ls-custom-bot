@@ -371,19 +371,19 @@ test('ticket de partenariat : simple ticket, aucun salon partenaire créé ni pr
   assert.ok(f.dans(S.tickets_logs).some((m) => m['_fichiers']?.length === 1), 'conversation archivée');
 });
 
-test('partenaires : administrateurs seulement, accès au bon moment', async () => {
+test('partenaires : direction seulement, accès au bon moment', async () => {
   const futur = nouvelId();
-  assert.match(texte(await f.commande(patron, 'partenaire creer', { nom: 'Garage X', membre: visiteur })), /administrateurs/);
-  assert.match(texte(await f.commande(A, 'partenaire creer', { nom: 'Garage X', membre: `<@${visiteur}>` })), /Salon créé/);
-  assert.match(texte(await f.commande(A, 'partenaire creer', { nom: 'garage x', membre: visiteur })), /existe déjà/);
-  assert.match(texte(await f.commande(A, 'partenaire creer', { nom: 'Y', membre: 'bidule' })), /introuvable/);
+  assert.match(texte(await f.commande(meca, 'partenaire creer', { nom: 'Garage X', membre: visiteur })), /Réservé à la direction/);
+  assert.match(texte(await f.commande(patron, 'partenaire creer', { nom: 'Garage X', membre: `<@${visiteur}>` })), /Salon créé/);
+  assert.match(texte(await f.commande(patron, 'partenaire creer', { nom: 'garage x', membre: visiteur })), /existe déjà/);
+  assert.match(texte(await f.commande(patron, 'partenaire creer', { nom: 'Y', membre: 'bidule' })), /introuvable/);
   const c = [...f.channels.values()].find((x) => String(x['name']).startsWith('🤝・garage-x'))!;
   const ici = { channel: c['id'] };
   const voit = (id: string) => c['permission_overwrites'].some((o: any) => o.id === id && BigInt(o.allow) & P.ViewChannel);
   assert.ok(voit(visiteur) && voit(R.direction) && !voit(R.employe) && !voit(meca));
   assert.ok(roles(visiteur).includes(R.partenaire));
   // Contact pas encore sur le serveur : accès à l'arrivée.
-  assert.match(texte(await f.commande(A, 'partenaire ajouter', { membre: futur }, ici)), /dès son arrivée/);
+  assert.match(texte(await f.commande(patron, 'partenaire ajouter', { membre: futur }, ici)), /dès son arrivée/);
   assert.ok(!voit(futur));
   f.ajouterMembre([], futur);
   await setSetting('module_accueil', '0');
@@ -391,13 +391,13 @@ test('partenaires : administrateurs seulement, accès au bon moment', async () =
   await f.repos();
   assert.ok(voit(futur));
   assert.ok(roles(futur).includes(R.statuts) && !roles(futur).includes(R.grades), 'STATUTS donné à l’arrivée, GRADES non');
-  assert.match(texte(await f.commande(A, 'partenaire retirer', { membre: futur }, ici)), /plus accès/);
+  assert.match(texte(await f.commande(patron, 'partenaire retirer', { membre: futur }, ici)), /plus accès/);
   assert.ok(!voit(futur) && !roles(futur).includes(R.partenaire));
-  assert.match(texte(await f.commande(A, 'partenaire archiver', {}, ici)), /archivé/);
+  assert.match(texte(await f.commande(patron, 'partenaire archiver', {}, ici)), /archivé/);
   assert.ok(!voit(visiteur) && voit(R.direction) && !roles(visiteur).includes(R.partenaire));
-  assert.match(texte(await f.commande(A, 'partenaire reactiver', {}, ici)), /actif/);
+  assert.match(texte(await f.commande(patron, 'partenaire reactiver', {}, ici)), /actif/);
   assert.ok(voit(visiteur));
-  assert.equal((await f.commande(A, 'partenaire liste')).data['embeds'].length, 1);
+  assert.equal((await f.commande(patron, 'partenaire liste')).data['embeds'].length, 1);
   f.channels.delete(c['id']);
   f.actions.ChannelDelete.handle(c);
   await f.repos();
@@ -457,7 +457,9 @@ test('/aide : pages selon les droits, toutes les commandes présentes, exemples 
   assert.equal(v.data['components'].length, 0);
   assert.doesNotMatch(JSON.stringify((await f.menu(visiteur, 'aide:page', 'reglages')).data), /config/);
   assert.deepEqual(options(await f.commande(meca, 'aide')), ['mon-service', 'mon-absence', 'ticket']);
-  assert.ok(!options(await f.commande(patron, 'aide')).includes('reglages'));
+  const dir = options(await f.commande(patron, 'aide'));
+  assert.ok(dir.includes('partenaires') && !dir.includes('reglages'));
+  assert.deepEqual(commands.filter((c) => c.data.toJSON().default_member_permissions).map((c) => c.data.name), ['setup', 'config']);
   assert.ok(options(await f.commande(A, 'aide')).includes('demarrer'));
 
   // Toutes les pages passent les limites de Discord, avec des commandes cliquables.

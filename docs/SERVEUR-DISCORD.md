@@ -28,7 +28,7 @@ Citoyen
 
 | Rôle | Obligatoire | Donné par | À quoi il sert |
 |---|:-:|---|---|
-| Fondateur | oui | à la main | Configure le bot, gère les partenaires |
+| Fondateur | oui | à la main | Configure le bot |
 | Gestion Discord | non | à la main | Aide à gérer le serveur |
 | Rôle du bot | oui | Discord, à l'invitation | Doit rester au-dessus des grades et des statuts |
 | Grades | au moins 1 avec accès direction et 1 sans | `/employe embaucher` et `/employe grade` | Hiérarchie et préfixe du pseudo |

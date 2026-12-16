@@ -117,7 +117,7 @@ export const PAGES: Page[] = [
     ],
   },
   {
-    id: 'partenaires', emoji: '🤝', titre: 'Partenaires', resume: 'Créer un salon partenaire et gérer ses contacts', pour: 'admin', module: 'partenaires',
+    id: 'partenaires', emoji: '🤝', titre: 'Partenaires', resume: 'Créer un salon partenaire et gérer ses contacts', pour: 'direction', module: 'partenaires',
     entrees: () => [
       { but: 'Créer le salon d’un partenaire', commandes: ['partenaire creer'], texte: 'Visible du partenaire et de la direction seulement. `membre` : mention ou identifiant, même si la personne n’est pas encore sur le serveur.', exemple: 'partenaire creer nom:Garage X membre:@Alex' },
       { but: 'Ajouter ou retirer un contact', commandes: ['partenaire ajouter', 'partenaire retirer'], texte: 'Dans le salon du partenaire, pas besoin de préciser lequel.', exemple: 'partenaire ajouter membre:@Alex' },

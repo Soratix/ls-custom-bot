@@ -69,7 +69,7 @@ Deux types au départ : **Plainte** et **Demande de partenariat**. `/tickets typ
 
 Une demande de partenariat **ne crée aucun salon partenaire**.
 
-## Partenaires (administrateurs)
+## Partenaires (direction)
 
 Le salon n'est créé que par cette commande : `/partenaire creer nom membre`. `membre` est une mention ou un identifiant ; si la personne n'est pas encore sur le serveur, l'accès est donné à son arrivée.
 

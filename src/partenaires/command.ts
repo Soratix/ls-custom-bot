@@ -1,5 +1,5 @@
 /**
- * /partenaire — salons privés des partenaires (administrateurs).
+ * /partenaire — salons privés des partenaires (direction).
  * Le bot ne crée jamais un de ces salons de lui-même.
  */
 import {
@@ -17,8 +17,8 @@ import {
 import { accent, channelId, isModuleOn, roleId } from '../config/settings.js';
 import type { Command } from '../core/types.js';
 import type { Partenaire } from '../db/schema.js';
-import { describeApiError, isAdmin } from '../lib/members.js';
-import { RESERVE_ADMIN, differer, enBlocs, repondre } from '../lib/reply.js';
+import { describeApiError, isDirection } from '../lib/members.js';
+import { RESERVE_DIRECTION, differer, enBlocs, repondre } from '../lib/reply.js';
 import { LogColor, sendLog } from '../logs/index.js';
 import { slugify } from '../tickets/questions.js';
 import { contactsDe, creerPartenaire, fermerAcces, getPartenaire, listPartenaires, majPartenaire, noterContact, oublierContact, ouvrirAcces, partenaireDuSalon } from './acces.js';
@@ -31,9 +31,8 @@ const choix = (o: SlashCommandStringOption) => o.setName('partenaire').setDescri
 export const partenaireCommand: Command = {
   data: new SlashCommandBuilder()
     .setName('partenaire')
-    .setDescription('Salons privés des partenaires (administrateurs)')
+    .setDescription('Salons privés des partenaires (direction)')
     .setContexts(InteractionContextType.Guild)
-    .setDefaultMemberPermissions(PermissionFlagsBits.Administrator)
     .addSubcommand((s) =>
       s
         .setName('creer')
@@ -48,7 +47,7 @@ export const partenaireCommand: Command = {
     .addSubcommand((s) => s.setName('liste').setDescription('Liste des partenaires et de leurs contacts')),
 
   async autocomplete(interaction) {
-    if (!interaction.inCachedGuild() || !isAdmin(interaction.member)) return interaction.respond([]);
+    if (!interaction.inCachedGuild() || !isDirection(interaction.member)) return interaction.respond([]);
     const q = interaction.options.getFocused().toLowerCase();
     const archives = interaction.options.getSubcommand() === 'reactiver';
     const liste = (await listPartenaires()).filter((p) => p.archived === archives && p.name.toLowerCase().includes(q));
@@ -57,7 +56,7 @@ export const partenaireCommand: Command = {
 
   async execute(interaction) {
     if (!interaction.inCachedGuild()) return;
-    if (!isAdmin(interaction.member)) return repondre(interaction, RESERVE_ADMIN);
+    if (!isDirection(interaction.member)) return repondre(interaction, RESERVE_DIRECTION);
     if (!isModuleOn('partenaires')) return repondre(interaction, 'ℹ️ Le module Partenaires est désactivé (`/config module`).');
     await differer(interaction);
     const sub = interaction.options.getSubcommand();
@@ -101,7 +100,7 @@ async function creer(interaction: Interaction) {
   const { guild } = interaction;
   const name = interaction.options.getString('nom', true).trim();
   const categorie = guild.channels.cache.get(channelId('partenaires_categorie') ?? '');
-  if (categorie?.type !== ChannelType.GuildCategory) return repondre(interaction, '❌ La catégorie PARTENAIRES n’est pas reliée : `/config salon cle:Catégorie PARTENAIRES`.');
+  if (categorie?.type !== ChannelType.GuildCategory) return repondre(interaction, '❌ La catégorie PARTENAIRES n’est pas reliée. Un administrateur doit le faire : `/config salon cle:Catégorie PARTENAIRES`.');
   if ((await listPartenaires()).some((p) => p.name.toLowerCase() === name.toLowerCase())) {
     return repondre(interaction, `❌ Un partenaire **${name}** existe déjà (actif ou archivé) : \`/partenaire liste\`.`);
   }
